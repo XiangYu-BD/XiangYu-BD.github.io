@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiquidEars — 本地优先、仅 2.9 MB 的液态玻璃多品牌耳机伴侣</title>
+  <meta name="description" content="一个 App，优雅管好所有耳机。仅 2.9 MB、无网络权限的开源安卓耳机伴侣：iOS 26 白色液态玻璃界面、vivo GAIA / Sony MDR v1 / 通用蓝牙驱动、10 段全局调音台外放自动直通、左右耳有效播放电池健康与开盖悬浮弹窗。" />
+  <style>
+    :root {
+      --bg: #F6F9FE;
+      --bg-elev: #FFFFFF;
+      --bg-soft: #EEF3FA;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #64748B;
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --sky: #0EA5E9;
+      --sky-soft: rgba(14, 165, 233, 0.12);
+      --mint: #10B981;
+      --mint-soft: rgba(16, 185, 129, 0.12);
+      --copper: #B87344;
+      --copper-soft: rgba(184, 115, 68, 0.14);
+      --grid: rgba(15, 23, 42, 0.038);
+      --shadow-sm: 0 2px 12px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 26px 64px rgba(15, 23, 42, 0.13);
+      --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090E18;
+      --bg-elev: #121927;
+      --bg-soft: #1A2436;
+      --border: rgba(241, 245, 249, 0.09);
+      --border-strong: rgba(241, 245, 249, 0.18);
+      --text: #F1F5F9;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --sky: #60A5FA;
+      --sky-soft: rgba(96, 165, 250, 0.16);
+      --mint: #34D399;
+      --mint-soft: rgba(52, 211, 153, 0.15);
+      --copper: #E09C6C;
+      --copper-soft: rgba(224, 156, 108, 0.18);
+      --grid: rgba(241, 245, 249, 0.032);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.30);
+      --shadow-lg: 0 30px 72px rgba(0, 0, 0, 0.56);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(660px 360px at 80% 10%, var(--sky-soft), transparent 70%),
+        radial-gradient(540px 320px at 16% 6%, var(--accent-soft), transparent 70%),
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text); font-weight: 750; font-size: 15px;
+    }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, #0EA5E9, #2563EB);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+    }
+    .brand-sub { color: var(--text-muted); font-weight: 500; font-size: 12px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a {
+      text-decoration: none; color: var(--text-sub); font-size: 14px; font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .theme-btn {
+      border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 76px;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 48px; align-items: center;
+    }
+    .meta-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px;
+      background: var(--bg-elev); border: 1px solid var(--border-strong);
+      font-size: 12.5px; font-weight: 600; color: var(--text-sub);
+      box-shadow: var(--shadow-sm);
+    }
+    .meta-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .hero h1 {
+      margin-top: 22px; font-size: clamp(36px, 5vw, 54px); line-height: 1.13;
+      letter-spacing: -0.03em; font-weight: 800;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, #0EA5E9, #2563EB);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-desc { margin-top: 18px; font-size: 16px; color: var(--text-sub); max-width: 530px; }
+    .hero-cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 11px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px 20px; border-radius: 13px; font-size: 14px; font-weight: 650;
+      text-decoration: none; cursor: pointer; border: none; transition: all 0.18s ease;
+    }
+    .btn-primary { background: var(--text); color: var(--bg); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); }
+    .btn-primary:hover { transform: translateY(-2px); opacity: 0.92; }
+    .btn-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+    .btn-accent:hover { transform: translateY(-2px); }
+    .btn-ghost { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .hero-specs {
+      margin-top: 14px; font-size: 12.5px; color: var(--text-muted);
+      display: flex; flex-wrap: wrap; gap: 12px;
+    }
+    .demo-bar { margin-top: 24px; padding-top: 18px; border-top: 1px dashed var(--border-strong); }
+    .demo-label { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-btn {
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      background: var(--bg-elev); color: var(--text-sub); border: 1px solid var(--border-strong);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .chip-btn:hover, .chip-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* Interactive iOS 26 White Liquid Glass Phone Mockup */
+    .phone-stage { display: flex; justify-content: center; }
+    .phone-frame {
+      width: 348px; height: 676px; border-radius: 48px; padding: 11px;
+      background: linear-gradient(155deg, #273142, #0E1420);
+      box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,0.16);
+      position: relative; user-select: none;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; border-radius: 38px; overflow: hidden;
+      background:
+        radial-gradient(240px 200px at 82% 16%, rgba(14, 165, 233, 0.16), transparent 72%),
+        radial-gradient(220px 200px at 18% 82%, rgba(37, 99, 235, 0.12), transparent 72%),
+        linear-gradient(180deg, #F6FAFF 0%, #EEF4FC 100%);
+      color: #121B2E;
+      position: relative; display: flex; flex-direction: column;
+    }
+    .phone-status {
+      height: 40px; padding: 10px 22px 0; display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 700; color: #1E293B; position: relative; z-index: 4;
+    }
+    .phone-island {
+      width: 82px; height: 22px; border-radius: 999px; background: #070B12;
+      position: absolute; left: 50%; top: 9px; transform: translateX(-50%);
+    }
+    .glass-top {
+      padding: 6px 14px 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .device-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.88); border: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      font-size: 12.5px; font-weight: 700; color: #121B2E; cursor: pointer;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
+    .glass-icon-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.95);
+      background: rgba(255,255,255,0.86); color: #475569; font-size: 13px; cursor: pointer;
+      display: grid; place-items: center; box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+    }
+
+    .phone-body {
+      flex: 1; padding: 2px 14px 76px; overflow-y: auto; scrollbar-width: none;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .phone-body::-webkit-scrollbar { display: none; }
+    .glass-card {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid rgba(255,255,255,0.98);
+      border-radius: 24px; padding: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .hero-bud-visual {
+      height: 118px; display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .bud-ring-aura {
+      position: absolute; width: 112px; height: 112px; border-radius: 50%;
+      border: 1.5px solid rgba(0, 122, 255, 0.24);
+      animation: pulseAura 2.4s ease-out infinite;
+    }
+    @keyframes pulseAura {
+      0% { transform: scale(0.76); opacity: 0.65; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    .bud-case-svg { width: 108px; height: 108px; filter: drop-shadow(0 12px 16px rgba(15,23,42,0.16)); }
+    .hero-meta-line {
+      text-align: center; font-size: 11px; color: #5B677E; font-weight: 600; margin-top: 2px;
+    }
+    .ring-strip {
+      margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center;
+    }
+    .ring-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .ring-circle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: conic-gradient(var(--ring-color, #22C55E) calc(var(--pct, 88) * 1%), rgba(15,23,42,0.08) 0);
+      display: grid; place-items: center;
+    }
+    .ring-inner {
+      width: 42px; height: 42px; border-radius: 50%; background: #FAFBFD;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #121B2E;
+    }
+    .ring-label { font-size: 10.5px; color: #5B677E; font-weight: 600; }
+    .wear-pill {
+      font-size: 9px; font-weight: 700; color: #15803D; background: rgba(34, 197, 94, 0.14);
+      padding: 1px 6px; border-radius: 99px;
+    }
+
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(15,23,42,0.06); border-radius: 999px; padding: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; border-radius: 999px; padding: 7px 0;
+      font-size: 12px; font-weight: 700; color: #5B677E; cursor: pointer; transition: all 0.18s;
+    }
+    .seg-btn.active {
+      background: #FFFFFF; color: #007AFF; box-shadow: 0 3px 10px rgba(15,23,42,0.09);
+    }
+    .depth-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .depth-pill {
+      border: 1px solid rgba(15,23,42,0.09); background: rgba(15,23,42,0.03);
+      border-radius: 999px; padding: 6px 0; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer;
+    }
+    .depth-pill.active {
+      border-color: rgba(0,122,255,0.45); background: rgba(0,122,255,0.12); color: #007AFF;
+    }
+
+    .eq-box {
+      background: #F1F6FD; border: 1px solid #FFFFFF; border-radius: 16px; padding: 10px;
+    }
+    .eq-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .eq-pill {
+      border: 1px solid rgba(15,23,42,0.09); background: #FFFFFF; border-radius: 999px;
+      padding: 6px 4px; font-size: 11px; font-weight: 700; color: #475569; cursor: pointer;
+    }
+    .eq-pill.active { border-color: rgba(0,122,255,0.45); background: rgba(0,122,255,0.12); color: #007AFF; }
+    .bypass-banner {
+      margin-top: 9px; padding: 7px 10px; border-radius: 11px;
+      background: rgba(245,158,11,0.13); color: #B45309; font-size: 10.5px; font-weight: 600;
+    }
+
+    .ctrl-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 0;
+      font-size: 12.5px; border-bottom: 1px solid rgba(15,23,42,0.07);
+    }
+    .ctrl-row:last-child { border-bottom: none; }
+    .ctrl-val { color: #007AFF; font-weight: 700; font-size: 12px; }
+
+    /* Floating Bottom Tab Capsule */
+    .tab-capsule {
+      position: absolute; left: 14px; right: 14px; bottom: 12px; height: 52px;
+      background: rgba(250, 252, 255, 0.94); border: 1px solid #FFFFFF;
+      border-radius: 999px; padding: 4px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.13);
+      display: grid; grid-template-columns: repeat(3, 1fr); z-index: 10;
+    }
+    .tab-btn {
+      border: none; background: transparent; border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 700; color: #64748B; cursor: pointer; transition: all 0.18s;
+    }
+    .tab-btn.active {
+      background: #FFFFFF; color: #007AFF; box-shadow: 0 4px 12px rgba(15,23,42,0.10);
+    }
+
+    /* AirPods-style Floating Connection Popup inside Phone */
+    .popup-backdrop {
+      position: absolute; inset: 0; background: rgba(15,23,42,0.36); z-index: 30;
+      display: flex; align-items: flex-end; padding: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .popup-backdrop.show { opacity: 1; pointer-events: auto; }
+    .popup-sheet {
+      width: 100%; background: rgba(252,253,255,0.97); border: 1px solid #FFFFFF;
+      border-radius: 28px; padding: 16px; text-align: center;
+      box-shadow: 0 20px 44px rgba(15,23,42,0.24);
+      transform: translateY(24px); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .popup-backdrop.show .popup-sheet { transform: translateY(0); }
+
+    /* Sections */
+    section.block { padding: 64px 0; border-top: 1px solid var(--border); }
+    .sec-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    .sec-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+    .sec-sub { margin-top: 8px; color: var(--text-sub); font-size: 15px; max-width: 680px; }
+
+    .grid-3 { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px; box-shadow: var(--shadow-sm);
+    }
+    .card-icon {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-size: 18px; font-weight: 800; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 16.5px; font-weight: 750; }
+    .card p { margin-top: 8px; font-size: 13.8px; color: var(--text-sub); }
+
+    /* Download & Verify Box */
+    .dl-box {
+      margin-top: 28px; background: var(--bg-elev); border: 1px solid var(--border-strong);
+      border-radius: 24px; padding: 28px; box-shadow: var(--shadow-sm);
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start;
+    }
+    .sha-box {
+      margin-top: 14px; background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; font-size: 12px; word-break: break-all;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .copy-btn {
+      flex-shrink: 0; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .guide-list { margin-top: 12px; padding-left: 18px; color: var(--text-sub); font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Family Catalog */
+    .family-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .family-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      text-decoration: none; color: var(--text); transition: transform 0.16s, border-color 0.16s;
+    }
+    .family-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    footer {
+      padding: 34px 0 54px; border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: 13px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer a { color: var(--text-sub); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 920px) {
+      .hero, .dl-box, .grid-3, .family-grid { grid-template-columns: 1fr; }
+      .nav-links a { display: none; }
+      .hero { padding: 44px 0 52px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">♪</span>
+        <span>LiquidEars</span>
+        <span class="brand-sub">by <span id="brandOwner">Zero Makes</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="../">← 全部工具</a>
+        <a href="#features">核心特性</a>
+        <a href="#download">下载与校验</a>
+        <a href="https://github.com/XiangYu-BD/liquid-ears" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="themeToggle" type="button">
+          <span>◐</span><span id="themeLabel">深色</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="meta-pill">
+          <span class="meta-dot"></span>
+          <span>v0.1.0 · Android 10+ · 仅 2.9 MB · 零网络权限</span>
+        </div>
+        <h1>一个 App，<br /><span class="accent">优雅管好所有耳机。</span></h1>
+        <p class="hero-desc">
+          iOS 26 白色液态玻璃风格的多品牌开源安卓耳机伴侣。原生实装 vivo GAIA 与 Sony MDR v1 双协议并内置通用蓝牙兜底，支持 10 段全局调音台（外放自动直通）、左右耳有效播放电池健康与开盖靠近悬浮弹窗。
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/XiangYu-BD/liquid-ears/releases/download/v0.1.0/liquid-ears-v0.1.0-release.apk" download>⬇ 下载正式版 APK (2.9 MB)</a>
+          <button class="btn btn-accent" id="btnTriggerPopup" type="button">✨ 体验开盖悬浮弹窗</button>
+          <a class="btn btn-ghost" href="https://github.com/XiangYu-BD/liquid-ears" target="_blank" rel="noopener">GitHub 源码</a>
+        </div>
+        <div class="hero-specs mono">
+          <span>GPL-3.0 开源</span>
+          <span>· 无 INTERNET 权限</span>
+          <span>· R8 精简签名</span>
+        </div>
+
+        <div class="demo-bar">
+          <div class="demo-label">右侧交互式样机实时切换：</div>
+          <div class="chip-row">
+            <button class="chip-btn active" data-dev="vivo" type="button">vivo TWS 3 Pro</button>
+            <button class="chip-btn" data-dev="sony" type="button">Sony WF-1000XM3</button>
+            <button class="chip-btn" data-dev="generic" type="button">通用蓝牙耳机</button>
+            <button class="chip-btn" id="btnSpeakerDemo" type="button">模拟断连外放直通</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="phone-status">
+              <span>19:56</span>
+              <div class="phone-island"></div>
+              <span>5G · 88%</span>
+            </div>
+            <div class="glass-top">
+              <button class="device-pill" id="phoneDeviceBtn" type="button">
+                <span class="status-dot" id="phoneDot"></span>
+                <span id="phoneDevName">vivo TWS 3 Pro</span>
+                <span style="color:#64748B;">▾</span>
+              </button>
+              <button class="glass-icon-btn" id="phonePopupBtn" type="button" title="预览开盖弹窗">↗</button>
+            </div>
+
+            <div class="phone-body" id="phoneBody"></div>
+
+            <div class="tab-capsule">
+              <button class="tab-btn active" data-tab="earbud" type="button"><span>🎧</span><span>耳机</span></button>
+              <button class="tab-btn" data-tab="acoustics" type="button"><span>〰</span><span>声学</span></button>
+              <button class="tab-btn" data-tab="controls" type="button"><span>⚙</span><span>操控</span></button>
+            </div>
+
+            <div class="popup-backdrop" id="popupBackdrop">
+              <div class="popup-sheet">
+                <div style="width:36px;height:4px;border-radius:99px;background:rgba(15,23,42,0.16);margin:0 auto 10px;"></div>
+                <div style="font-size:15px;font-weight:800;color:#121B2E;" id="popupTitle">vivo TWS 3 Pro</div>
+                <div style="font-size:11.5px;color:#64748B;margin-top:2px;" id="popupSub">开盖靠近手机 (-48 dBm) · 已连接</div>
+                <div class="ring-strip" style="margin:14px 0;">
+                  <div class="ring-item"><div class="ring-circle" style="--pct:88;--ring-color:#22C55E"><div class="ring-inner">88%</div></div><span class="ring-label">左耳</span></div>
+                  <div class="ring-item"><div class="ring-circle" style="--pct:86;--ring-color:#22C55E"><div class="ring-inner">86%</div></div><span class="ring-label">右耳</span></div>
+                  <div class="ring-item"><div class="ring-circle" style="--pct:64;--ring-color:#22C55E"><div class="ring-inner">64%</div></div><span class="ring-label">充电盒</span></div>
+                </div>
+                <button id="popupClose" type="button" style="width:100%;border:none;border-radius:14px;padding:10px;background:#007AFF;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">完成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <div class="sec-eyebrow">Architecture &amp; Experience</div>
+      <h2 class="sec-title">为什么值得替换掉臃肿的厂商耳机 App</h2>
+      <p class="sec-sub">面向真实日常佩戴场景逐项打磨，每一项功能都在真机蓝牙协议和系统日志下实测验证。</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">🔌</div>
+          <h3>多品牌插件驱动 + 通用兜底</h3>
+          <p>原生实现 vivo GAIA v3/v4 与 Sony MDR v1（含 0x22 危险关机硬拦截）；其他未内置协议的蓝牙耳机自动通过标准 HFP 电量接口接入，立享电量监控与独立调音。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎛</div>
+          <h3>10 段调音台 · 外放自动直通</h3>
+          <p>基于 Android DynamicsProcessing 提供 31Hz–16kHz 精调与自动防削波，按耳机 MAC 独立记忆曲线；耳机入盒断连后自动旁路全局 DSP，绝不污染手机外放。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔋</div>
+          <h3>左右耳独立电池健康追踪</h3>
+          <p>跨重启持久化记录左右耳掉电速率与续航推算，结合 AudioManager 只计真实播放时长（静置待机不稀释），内置 5 分钟短重连宽限窗口与偏磨告警。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">✨</div>
+          <h3>开盖靠近弹窗 &amp; 瓷白小组件</h3>
+          <p>兼容 Android 16/17 原始 BLE FastPair TLV 广播与 HyperOS 悬浮窗，支持开盖弹窗、常驻静默电量通知栏、下拉快捷磁贴与白色液态玻璃桌面小组件。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡</div>
+          <h3>物理断网 · 100% 本地隐私</h3>
+          <p>APK 清单中彻底不声明 INTERNET 权限，无任何云端接口、广告或埋点；冷启动握手完成前控件自动进入「同步中…」防误触覆盖。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧪</div>
+          <h3>内置协议实验室</h3>
+          <p>实时查看 TX/RX 原始蓝牙 Hex 帧、切换 vivo Wire Profile 与安全探测，方便开源社区快速适配更多品牌和新款 TWS 耳机。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download">
+      <div class="sec-eyebrow">Download &amp; Verify</div>
+      <h2 class="sec-title">下载正式签名包与权限指引</h2>
+      <div class="dl-box">
+        <div>
+          <h3 style="font-size:19px;font-weight:800;">LiquidEars v0.1.0 (Release)</h3>
+          <p style="margin-top:6px;font-size:13.5px;color:var(--text-sub);">
+            兼容 Android 10–17（API 29–35），经 R8 混淆与资源裁剪，安装包仅 <strong class="mono">2.9 MB</strong>。
+          </p>
+          <div class="hero-cta" style="margin-top:16px;">
+            <a class="btn btn-primary" href="https://github.com/XiangYu-BD/liquid-ears/releases/download/v0.1.0/liquid-ears-v0.1.0-release.apk" download>⬇ 下载 liquid-ears-v0.1.0-release.apk</a>
+            <a class="btn btn-ghost" href="https://github.com/XiangYu-BD/liquid-ears/releases/tag/v0.1.0" target="_blank" rel="noopener">查看 Release 说明</a>
+          </div>
+          <div class="sha-box">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:700;">SHA-256 校验指纹</div>
+              <div class="mono" style="margin-top:2px;">b30c54a5dfcbd7d4e2cce1c62461433828c37b020a467093f6288c8fc4856c48</div>
+            </div>
+            <button class="copy-btn" data-copy="b30c54a5dfcbd7d4e2cce1c62461433828c37b020a467093f6288c8fc4856c48" type="button">复制</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:16px;font-weight:800;">小米 HyperOS / Android 首次使用建议</h3>
+          <ol class="guide-list">
+            <li><strong>蓝牙连接权限</strong>：首次打开授予「附近设备」与通知权限即可自动识别已配对的 vivo / Sony 与通用蓝牙耳机。</li>
+            <li><strong>开盖悬浮弹窗</strong>：在「操控 → 系统联动与弹窗」中开启「悬浮窗」，小米机型顺手在「应用权限 → 其他权限」允许「后台弹出界面」。</li>
+            <li><strong>防误杀保活</strong>：支持重启后自动恢复守护服务；建议在最近任务下拉锁定 LiquidEars，确保常驻电量与 10 段调音台稳定在线。</li>
+            <li><strong>Sony WF-1000XM3 提示</strong>：如同时装有官方 Sound Connect，建议将其强行停止，避免占用单路 RFCOMM 控制通道。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sec-eyebrow">Zero Makes Directory</div>
+      <h2 class="sec-title">同系列个人开源工具</h2>
+      <div class="family-grid" id="familyGrid"></div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span id="footerLeft">© 2026 Zero Makes · LiquidEars · GPL-3.0 开源</span>
+    <span><a href="../">返回 Zero Makes 首页</a> · <a href="https://github.com/XiangYu-BD/liquid-ears" target="_blank" rel="noopener">GitHub 源码</a></span>
+  </footer>
+
+  <script src="../site-config.js"></script>
+  <script>
+    const cfg = window.SITE_CONFIG || { brandName: "Zero Makes", apps: [] };
+    document.getElementById("brandOwner").textContent = cfg.brandName;
+    document.getElementById("footerLeft").textContent = `© 2026 ${cfg.brandName} · LiquidEars · GPL-3.0 开源`;
+
+    // Theme toggle shared with Zero Makes portal
+    const htmlEl = document.documentElement;
+    const themeLabel = document.getElementById("themeLabel");
+    function applyTheme(t) {
+      htmlEl.setAttribute("data-theme", t);
+      themeLabel.textContent = t === "dark" ? "浅色" : "深色";
+      localStorage.setItem("xiangyu_site_theme", t);
+    }
+    const saved = localStorage.getItem("xiangyu_site_theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved || (prefersDark ? "dark" : "light"));
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Copy SHA-256
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const orig = btn.textContent;
+          btn.textContent = "已复制 ✓";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch (_) {}
+      });
+    });
+
+    // Family directory
+    const familyGrid = document.getElementById("familyGrid");
+    (cfg.apps || []).filter(a => a.id !== "liquid-ears" && !a.coming).forEach(app => {
+      const a = document.createElement("a");
+      a.className = "family-card";
+      a.href = app.detailPathFromSub || "../";
+      a.innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:46px;height:46px;border-radius:14px;background:${app.gradient};color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex-shrink:0;">${app.icon}</div>
+          <div>
+            <div style="font-weight:800;font-size:16px;">${app.name} <span class="mono" style="font-size:11px;color:var(--accent);margin-left:4px;">${app.version}</span></div>
+            <div style="font-size:12.5px;color:var(--text-sub);margin-top:2px;">${app.tagline}</div>
+          </div>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:var(--accent);flex-shrink:0;">查看 →</span>
+      `;
+      familyGrid.appendChild(a);
+    });
+
+    // Interactive Phone Simulator State
+    const state = {
+      dev: "vivo",
+      tab: "earbud",
+      mode: "ANC",
+      depth: "深度",
+      eqPreset: "哈曼均衡",
+      disconnected: false
+    };
+
+    const DEVICES = {
+      vivo: {
+        name: "vivo TWS 3 Pro",
+        meta: "已连接 · aptX Adaptive · 固件 3.10.15",
+        accent: "#007AFF",
+        l: 88, r: 86, c: 64, wear: true,
+        svg: `<svg class="bud-case-svg" viewBox="0 0 120 120"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#31426E"/><stop offset="100%" stop-color="#0D1426"/></linearGradient></defs><rect x="26" y="42" width="68" height="54" rx="22" fill="url(#vg)"/><rect x="30" y="18" width="60" height="28" rx="14" fill="#1D2A4A"/><circle cx="48" cy="34" r="9" fill="#0B1120"/><circle cx="72" cy="34" r="9" fill="#0B1120"/><circle cx="60" cy="60" r="3" fill="#34D399"/></svg>`
+      },
+      sony: {
+        name: "WF-1000XM3",
+        meta: "已连接 · AAC · 固件 3.1.2",
+        accent: "#B87344",
+        l: 100, r: 70, c: 100, wear: false,
+        svg: `<svg class="bud-case-svg" viewBox="0 0 120 120"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2D3138"/><stop offset="100%" stop-color="#111317"/></linearGradient></defs><rect x="22" y="48" width="76" height="46" rx="20" fill="url(#sg)"/><rect x="24" y="24" width="72" height="28" rx="14" fill="#B87344"/><ellipse cx="47" cy="40" rx="10" ry="7" fill="#181A1F"/><ellipse cx="73" cy="40" rx="10" ry="7" fill="#181A1F"/><circle cx="47" cy="40" r="2.2" fill="#D99466"/><circle cx="73" cy="40" r="2.2" fill="#D99466"/></svg>`
+      },
+      generic: {
+        name: "通用蓝牙耳机",
+        meta: "标准蓝牙 · HFP 电量 · 独立 10 段 EQ",
+        accent: "#0EA5E9",
+        l: 85, r: 85, c: null, wear: false,
+        svg: `<svg class="bud-case-svg" viewBox="0 0 120 120"><rect x="26" y="42" width="68" height="50" rx="22" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><circle cx="60" cy="62" r="3.5" fill="#22C55E"/></svg>`
+      }
+    };
+
+    const EQ_PATHS = {
+      "原声平坦": "M 8 42 L 260 42",
+      "哈曼均衡": "M 8 36 C 45 28, 70 50, 108 46 C 145 42, 185 24, 215 27 C 238 30, 250 36, 260 38",
+      "清澈人声": "M 8 52 C 42 56, 75 46, 118 32 C 155 20, 195 25, 228 36 L 260 40",
+      "流行氛围": "M 8 24 C 46 22, 82 48, 128 44 C 170 40, 210 26, 260 28",
+      "深夜耐听": "M 8 38 C 60 36, 120 42, 175 48 C 215 52, 240 50, 260 48"
+    };
+
+    function renderPhone() {
+      const d = DEVICES[state.dev];
+      document.getElementById("phoneDevName").textContent = d.name;
+      document.getElementById("phoneDot").style.background = state.disconnected ? "#94A3B8" : "#22C55E";
+      const body = document.getElementById("phoneBody");
+
+      if (state.tab === "earbud") {
+        const ringsHtml = state.dev === "generic"
+          ? `<div style="display:flex;justify-content:center;margin-top:12px;">
+               <div class="ring-item"><div class="ring-circle" style="--pct:${state.disconnected ? 0 : d.l};--ring-color:#22C55E"><div class="ring-inner">${state.disconnected ? "--" : d.l + "%"}</div></div><span class="ring-label">整机电量</span></div>
+             </div>`
+          : `<div class="ring-strip">
+               <div class="ring-item"><div class="ring-circle" style="--pct:${state.disconnected ? 0 : d.l};--ring-color:#22C55E"><div class="ring-inner">${state.disconnected ? "--" : d.l + "%"}</div></div><span class="ring-label">左耳</span>${d.wear && !state.disconnected ? `<span class="wear-pill">佩戴中</span>` : ""}</div>
+               <div class="ring-item"><div class="ring-circle" style="--pct:${state.disconnected ? 0 : d.r};--ring-color:${d.r <= 70 ? "#22C55E" : "#22C55E"}"><div class="ring-inner">${state.disconnected ? "--" : d.r + "%"}</div></div><span class="ring-label">右耳</span>${d.wear && !state.disconnected ? `<span class="wear-pill">佩戴中</span>` : ""}</div>
+               <div class="ring-item"><div class="ring-circle" style="--pct:${state.disconnected ? 0 : d.c};--ring-color:#22C55E"><div class="ring-inner">${state.disconnected ? "--" : d.c + "%"}</div></div><span class="ring-label">充电盒</span></div>
+             </div>`;
+
+        const ancCard = state.dev === "generic"
+          ? `<div class="glass-card"><div style="font-size:13px;font-weight:750;">通用蓝牙耳机模式</div><div style="font-size:11.5px;color:#5B677E;margin-top:4px;">已自动读取标准 HFP 电量，点击底部「声学」即可为该副耳机独立调音。</div></div>`
+          : `<div class="glass-card">
+               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+                 <span style="font-size:13px;font-weight:750;">噪声控制</span>
+                 <span style="font-size:11px;font-weight:700;color:${d.accent};">${state.mode === "ANC" ? (state.dev === "vivo" ? state.depth + "降噪" : "双麦强降噪") : state.mode === "TRANSPARENCY" ? "通透模式" : "已关闭"}</span>
+               </div>
+               <div class="seg-bar">
+                 ${[["ANC","降噪"],["OFF","关闭"],["TRANSPARENCY","通透"]].map(([k,lbl]) =>
+                   `<button class="seg-btn ${state.mode===k?"active":""}" data-mode="${k}" style="${state.mode===k?`color:${d.accent}`:""}" type="button">${lbl}</button>`
+                 ).join("")}
+               </div>
+               ${state.dev === "vivo" && state.mode === "ANC" ? `
+                 <div class="depth-row">
+                   ${["深度","常规","轻度","智能"].map(dp =>
+                     `<button class="depth-pill ${state.depth===dp?"active":""}" data-depth="${dp}" type="button">${dp}</button>`
+                   ).join("")}
+                 </div>` : ""}
+             </div>`;
+
+        body.innerHTML = `
+          <div class="glass-card">
+            <div class="hero-bud-visual">
+              ${!state.disconnected && state.mode !== "OFF" && state.dev !== "generic" ? `<div class="bud-ring-aura" style="border-color:${d.accent}44"></div>` : ""}
+              ${d.svg}
+            </div>
+            <div class="hero-meta-line">${state.disconnected ? "未连接 · 耳机在盒或已关机" : d.meta}</div>
+            ${ringsHtml}
+          </div>
+          ${ancCard}
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12.5px;font-weight:750;">左右耳电池健康评估</span>
+              <span style="font-size:11px;font-weight:700;color:${state.dev==="sony"?"#D97706":"#16A34A"};">${state.dev==="sony" ? "首段初估 · 约 56%" : "状态良好 · 约 92%"}</span>
+            </div>
+            <div style="font-size:11px;color:#64748B;margin-top:4px;">仅累计有效播放时长（静置待机自动过滤）</div>
+          </div>
+        `;
+      } else if (state.tab === "acoustics") {
+        const pathD = EQ_PATHS[state.eqPreset] || EQ_PATHS["哈曼均衡"];
+        body.innerHTML = `
+          <div class="glass-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:750;">手机端 10 段调音台</div>
+                <div style="font-size:10.5px;color:${state.disconnected?"#D97706":"#64748B"};">${state.eqPreset} · ${state.disconnected ? "外放自动直通 · 连上耳机恢复" : "10 段全局 DSP 生效中"}</div>
+              </div>
+              <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;background:${state.disconnected?"rgba(245,158,11,0.14)":"rgba(0,122,255,0.12)"};color:${state.disconnected?"#B45309":"#007AFF"};">${state.disconnected ? "直通" : "已开"}</span>
+            </div>
+            <div class="eq-box">
+              <svg viewBox="0 0 268 84" style="width:100%;height:76px;">
+                <line x1="8" y1="42" x2="260" y2="42" stroke="rgba(15,23,42,0.14)" stroke-width="1"/>
+                <path d="${pathD}" fill="none" stroke="${state.disconnected ? "#94A3B8" : d.accent}" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+              <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#64748B;">
+                <span>31Hz</span><span>250Hz</span><span>1kHz</span><span>4kHz</span><span>16kHz</span>
+              </div>
+            </div>
+            <div class="eq-presets">
+              ${Object.keys(EQ_PATHS).map(p =>
+                `<button class="eq-pill ${state.eqPreset===p?"active":""}" data-eq="${p}" type="button">${p}</button>`
+              ).join("")}
+            </div>
+            ${state.disconnected ? `<div class="bypass-banner">耳机未在线 · 手机外放已自动直通原声，连上耳机即刻恢复当前曲线</div>` : ""}
+          </div>
+          <div class="glass-card">
+            <div style="font-size:12.5px;font-weight:750;">自动防削波 (-2.0 dB)</div>
+            <div style="font-size:11px;color:#64748B;margin-top:3px;">按当前耳机 MAC 独立记忆曲线，切换 vivo / Sony 互不干扰。</div>
+          </div>
+        `;
+      } else {
+        const rows = state.dev === "sony"
+          ? [
+              ["左耳触摸板", state.disconnected ? "未连接" : "环境声控制"],
+              ["右耳触摸板", state.disconnected ? "未连接" : "播放控制"],
+              ["摘下耳机自动暂停", state.disconnected ? "未连接" : "已开启"],
+              ["摘下后自动关机", state.disconnected ? "未连接" : "5 分钟"]
+            ]
+          : state.dev === "vivo"
+          ? [
+              ["左耳双击", state.disconnected ? "未连接" : "播放/暂停"],
+              ["右耳双击", state.disconnected ? "未连接" : "下一首"],
+              ["长按耳机柄", state.disconnected ? "未连接" : "切换噪声控制"],
+              ["双设备连接", "主力手机 (播放中)"]
+            ]
+          : [["连接模式", "Android 标准 HFP 电量"], ["专属按键", "由耳机本体控制"]];
+
+        body.innerHTML = `
+          <div class="glass-card">
+            <div style="font-size:11.5px;font-weight:700;color:#64748B;margin-bottom:4px;">触控与硬件设置 ${state.disconnected ? "· 连上后可修改" : ""}</div>
+            ${rows.map(([k,v]) => `<div class="ctrl-row"><span>${k}</span><span class="ctrl-val" style="color:${state.disconnected?"#94A3B8":d.accent}">${v}</span></div>`).join("")}
+          </div>
+          <div class="glass-card">
+            <div style="font-size:11.5px;font-weight:700;color:#64748B;margin-bottom:4px;">系统联动与弹窗</div>
+            <div class="ctrl-row"><span>通知栏实时电量保活</span><span class="ctrl-val">已开启</span></div>
+            <div class="ctrl-row"><span>开盖靠近 BLE 自动弹窗</span><span class="ctrl-val">已开启</span></div>
+            <div class="ctrl-row"><span>重启自动恢复守护</span><span class="ctrl-val">已就绪</span></div>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("phoneBody").addEventListener("click", (e) => {
+      const mBtn = e.target.closest("[data-mode]");
+      if (mBtn) { state.mode = mBtn.dataset.mode; renderPhone(); return; }
+      const dBtn = e.target.closest("[data-depth]");
+      if (dBtn) { state.depth = dBtn.dataset.depth; renderPhone(); return; }
+      const eqBtn = e.target.closest("[data-eq]");
+      if (eqBtn) { state.eqPreset = eqBtn.dataset.eq; renderPhone(); return; }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        renderPhone();
+      });
+    });
+
+    document.querySelectorAll("[data-dev]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-dev]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.dev = btn.dataset.dev;
+        state.disconnected = false;
+        document.getElementById("btnSpeakerDemo").classList.remove("active");
+        renderPhone();
+      });
+    });
+
+    document.getElementById("btnSpeakerDemo").addEventListener("click", (e) => {
+      state.disconnected = !state.disconnected;
+      e.currentTarget.classList.toggle("active", state.disconnected);
+      if (state.disconnected) {
+        state.tab = "acoustics";
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "acoustics"));
+      }
+      renderPhone();
+    });
+
+    document.getElementById("phoneDeviceBtn").addEventListener("click", () => {
+      const order = ["vivo", "sony", "generic"];
+      state.dev = order[(order.indexOf(state.dev) + 1) % order.length];
+      document.querySelectorAll("[data-dev]").forEach(b => b.classList.toggle("active", b.dataset.dev === state.dev));
+      renderPhone();
+    });
+
+    const popup = document.getElementById("popupBackdrop");
+    function openPopup() {
+      const d = DEVICES[state.dev];
+      document.getElementById("popupTitle").textContent = d.name;
+      document.getElementById("popupSub").textContent = "开盖靠近手机 (-48 dBm) · 已连接";
+      popup.classList.add("show");
+    }
+    document.getElementById("btnTriggerPopup").addEventListener("click", openPopup);
+    document.getElementById("phonePopupBtn").addEventListener("click", openPopup);
+    document.getElementById("popupClose").addEventListener("click", () => popup.classList.remove("show"));
+    popup.addEventListener("click", (e) => { if (e.target === popup) popup.classList.remove("show"); });
+
+    renderPhone();
+  </script>
+</body>
+</html>
