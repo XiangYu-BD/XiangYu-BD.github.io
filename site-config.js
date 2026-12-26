@@ -1,12 +1,12 @@
 // 全站统一配置中心：修改站名、副标题或新增 App，仅需编辑此文件
 window.SITE_CONFIG = {
-  brandName: "宇造",
-  brandEn: "YuCraft",
-  brandMark: "宇",
-  tagline: "小而精，安静地解决日常真问题",
-  intro: "这里收录我为解决自己日常生活与工作痛点而打造的开源小工具。统一坚持本地优先、体量克制、零广告零埋点，欢迎自取使用或一起完善。",
+  brandName: "Zero Makes",
+  brandEn: "",
+  brandMark: "Z",
+  tagline: "自己用得上，也许你也用得着。",
+  intro: "平时喜欢折腾、摆弄一些解决日常痛点的实用小工具。这里收录的每一款 App 都是我自己每天在用、顺手做出来的——统一坚持本地优先、体量克制、零广告零埋点，欢迎自取或一起完善。",
   githubOrg: "https://github.com/XiangYu-BD",
-  copyrightOwner: "XiangYu-BD",
+  copyrightOwner: "Zero Makes",
   apps: [
     {
       id: "suiji",

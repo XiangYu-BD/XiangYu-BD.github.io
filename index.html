@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宇造 YuCraft — 独立开源实用工具集</title>
-  <meta name="description" content="本地优先、体量克制、开源透明的个人实用 App 作品集。包含随记 Suiji 等原创工具。" />
+  <title>Zero Makes — 自己用得上，也许你也用得着</title>
+  <meta name="description" content="Zero Makes：本地优先、体量克制、开源透明的个人实用 App 作品集。包含随记 Suiji 等原创工具。" />
   <style>
     :root {
       --bg: #FAFAF7;
@@ -260,9 +260,9 @@
   <header>
     <div class="container nav-inner">
       <a class="brand" href="./">
-        <span class="brand-mark" id="brandMark">宇</span>
-        <span id="brandName">宇造</span>
-        <span class="brand-en" id="brandEn">YuCraft</span>
+        <span class="brand-mark" id="brandMark">Z</span>
+        <span id="brandName">Zero Makes</span>
+        <span class="brand-en" id="brandEn"></span>
       </a>
       <nav class="nav-links">
         <a href="#apps">全部应用</a>
@@ -281,7 +281,7 @@
         <span class="dot"></span>
         <span>Independent Indie Apps · 个人开源实用工具集</span>
       </div>
-      <h1>小而精，<br /><span class="grad">安静地解决日常真问题。</span></h1>
+      <h1>自己用得上，<br /><span class="grad">也许你也用得着。</span></h1>
       <p id="studioIntro"></p>
       <div class="principles">
         <span class="p-chip">🔒 100% 本地优先，无后台服务器</span>
@@ -307,21 +307,21 @@
   </main>
 
   <footer class="container">
-    <span id="footerLeft">© 2026 宇造 YuCraft · Independent Apps</span>
+    <span id="footerLeft">© 2026 Zero Makes · 本地优先 · 开源透明</span>
     <span>由 GitHub Pages 托管 · <a id="footerGithub" href="https://github.com/XiangYu-BD" target="_blank" rel="noopener">GitHub 主页</a></span>
   </footer>
 
   <script src="./site-config.js"></script>
   <script>
     const cfg = window.SITE_CONFIG;
-    document.title = `${cfg.brandName} ${cfg.brandEn} — 独立开源实用工具集`;
+    document.title = `${cfg.brandName} — ${cfg.tagline}`;
     document.getElementById("brandMark").textContent = cfg.brandMark;
     document.getElementById("brandName").textContent = cfg.brandName;
-    document.getElementById("brandEn").textContent = cfg.brandEn;
+    document.getElementById("brandEn").textContent = cfg.brandEn || "";
     document.getElementById("studioIntro").textContent = cfg.intro;
     document.getElementById("navGithub").href = cfg.githubOrg;
     document.getElementById("footerGithub").href = cfg.githubOrg;
-    document.getElementById("footerLeft").textContent = `© 2026 ${cfg.brandName} ${cfg.brandEn} · 本地优先 · 开源透明`;
+    document.getElementById("footerLeft").textContent = `© 2026 ${cfg.brandName} · 本地优先 · 开源透明`;
 
     // Render Featured App (first non-coming app)
     const featured = cfg.apps.find(a => !a.coming) || cfg.apps[0];

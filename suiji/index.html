@@ -449,7 +449,7 @@
     <div class="container nav-inner">
       <div style="display:flex;align-items:center;gap:12px;">
         <a class="brand" href="../" id="hubBackLink" style="color:var(--text-muted);font-weight:600;font-size:13.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--bg-elev);">
-          ← <span id="hubBrandName">宇造</span>
+          ← <span id="hubBrandName">Zero Makes</span>
         </a>
         <a class="brand" href="#">
           <span class="brand-mark">随</span>
@@ -720,11 +720,11 @@
   <script src="../site-config.js"></script>
   <script>
     // === 1. Sync Studio Brand & Extensible Catalog from ../site-config.js ===
-    const siteCfg = window.SITE_CONFIG || { brandName: "宇造", brandEn: "YuCraft", apps: [] };
+    const siteCfg = window.SITE_CONFIG || { brandName: "Zero Makes", brandEn: "", apps: [] };
     const hubBrandNameEl = document.getElementById("hubBrandName");
     if (hubBrandNameEl) hubBrandNameEl.textContent = siteCfg.brandName;
     const subFooterLeft = document.getElementById("subFooterLeft");
-    if (subFooterLeft) subFooterLeft.textContent = `© 2026 随记 Suiji · ${siteCfg.brandName} ${siteCfg.brandEn} · GPL-3.0 开源`;
+    if (subFooterLeft) subFooterLeft.textContent = `© 2026 随记 Suiji · ${siteCfg.brandName} · GPL-3.0 开源`;
 
     const APPS_CATALOG = (siteCfg.apps && siteCfg.apps.length ? siteCfg.apps : []).map((app) => ({
       name: app.name,
