@@ -12,7 +12,7 @@ window.SITE_CONFIG = {
       id: "suiji",
       name: "随记 Suiji",
       subtitle: "Android 自动记账",
-      version: "v0.1.1",
+      version: "v0.1.2",
       status: "已发布",
       platform: "Android 10+",
       size: "8.4 MB",
@@ -25,7 +25,7 @@ window.SITE_CONFIG = {
       highlights: ["免 Key 离线 OCR 识图", "账单详情防重补漏", "可拖动倒计时胶囊", "信用卡自动登记"],
       detailPath: "./suiji/",
       detailPathFromSub: "../suiji/",
-      downloadUrl: "https://github.com/XiangYu-BD/suiji/releases/download/v0.1.1/suiji-v0.1.1-release.apk",
+      downloadUrl: "https://github.com/XiangYu-BD/suiji/releases/download/v0.1.2/suiji-v0.1.2-release.apk",
       repoUrl: "https://github.com/XiangYu-BD/suiji",
       coming: false
     },
